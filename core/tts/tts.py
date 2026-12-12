@@ -52,6 +52,19 @@ if espeak_dir and len(espeak_dir.encode('utf-8')) >= ESPEAK_LIMIT:
 try: from kokoro_onnx import Kokoro
 except ImportError: sys.exit('tts.py: kokoro-onnx is missing: install the voice tier: sh plugin/skills/lemo-opuscar/scripts/setup.sh deps voice')
 k = Kokoro(model, voices)
+# Pronunciation fixes on espeak-ng's phonemes (owner, 2026-12-12): espeak gives "AI" (also in OpenAI, xAI) two full stresses,
+# ˌeɪˈaɪ, and Kokoro reads it spelled out with a break between the letters; "A.I." adds a sentence stop after each letter.
+# The owner chose eɪˌaɪ (A unstressed, I lightly stressed). Lines with nothing to fix go through Kokoro exactly as before.
+PRON_FIXES = [(re.compile(r'(?<![^\s,.;:!?"(\[])(?:ˈeɪ\.\s?ˈaɪ\.|ˌeɪˈaɪ)'), 'eɪˌaɪ')]
+def fixed_phonemes(text, lang):
+    """espeak's phonemes for an English line with PRON_FIXES applied, or None when nothing needed fixing."""
+    if not lang.lower().startswith('en'):
+        return None
+    ph = k.tokenizer.phonemize(text, lang)
+    out = ph
+    for rx, sub in PRON_FIXES:
+        out = rx.sub(sub, out)
+    return out if out != ph else None
 avail = k.get_voices()
 for L in lines:
     v = L.get('voice') or DEFAULT_VOICE.get(L.get('lang', 'en-us'), 'af_bella')
@@ -59,7 +72,9 @@ for L in lines:
 os.makedirs(out, exist_ok=True); dur = {}
 for L in lines:
     lang = L.get('lang', 'en-us')
-    a, sr = k.create(L['text'], voice=L.get('voice') or DEFAULT_VOICE.get(lang, 'af_bella'), speed=L.get('speed', .92), lang=lang)
+    ph = fixed_phonemes(L['text'], lang)
+    a, sr = k.create(ph if ph else L['text'], voice=L.get('voice') or DEFAULT_VOICE.get(lang, 'af_bella'), speed=L.get('speed', .92),
+                     lang=lang, is_phonemes=bool(ph))
     nz = np.where(np.abs(a) > (np.abs(a).max() if len(a) else 0) * .02)[0]
     if len(nz): a = a[max(0, nz[0] - int(.03 * sr)): nz[-1] + int(.08 * sr)]   # trim leading/trailing silence; if the whole clip is nearly silent, keep it as is
     else: print('warning: line', L['id'], 'is silent', file=sys.stderr)
