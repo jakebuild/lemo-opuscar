@@ -55,7 +55,11 @@ k = Kokoro(model, voices)
 # Pronunciation fixes on espeak-ng's phonemes (owner, 2026-12-12): espeak gives "AI" (also in OpenAI, xAI) two full stresses,
 # ˌeɪˈaɪ, and Kokoro reads it spelled out with a break between the letters; "A.I." adds a sentence stop after each letter.
 # The owner chose eɪˌaɪ (A unstressed, I lightly stressed). Lines with nothing to fix go through Kokoro exactly as before.
-PRON_FIXES = [(re.compile(r'(?<![^\s,.;:!?"(\[])(?:ˈeɪ\.\s?ˈaɪ\.|ˌeɪˈaɪ)'), 'eɪˌaɪ')]
+# Same for GPU and CEO (owner, 2026-12-12): every letter stressed, read spelled out; now only the last letter lightly stressed.
+_W = r'(?<![^\s,.;:!?"(\[])'   # at the start of a word
+PRON_FIXES = [(re.compile(_W + r'(?:ˈeɪ\.\s?ˈaɪ\.|ˌeɪˈaɪ)'), 'eɪˌaɪ'),     # AI, OpenAI, xAI, A.I.
+              (re.compile(_W + r'dʒˌiːpˌiːjˈuː'), 'dʒiːpiːˌjuː'),           # GPU(s)
+              (re.compile(_W + r'sˌiːˌiːˈoʊ'), 'siːiːˌoʊ')]                  # CEO(s)
 def fixed_phonemes(text, lang):
     """espeak's phonemes for an English line with PRON_FIXES applied, or None when nothing needed fixing."""
     if not lang.lower().startswith('en'):
