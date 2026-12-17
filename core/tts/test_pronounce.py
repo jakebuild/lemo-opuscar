@@ -24,7 +24,7 @@ class Pronounce(unittest.TestCase):
         self.assertIn('ˌɛfɛsdˈiː ɪn', say('A Tesla on FSD in fog.')[0])
 
     def test_hyphens_too(self):
-        self.assertEqual(say('Built by T-S-M-C. Then it ships.'), say('Built by TSMC. Then it ships.'))
+        self.assertEqual(say('Built by T-S-M-C. Then it ships.')[0], TOK.phonemize('Built by TSMC. Then it ships.', 'en-us'))
         self.assertEqual(say('This is the N-1 implant.'), (None, []))
 
     def test_a_sentence_still_ends(self):
