@@ -1,0 +1,7 @@
+{
+ "_": "How the English voice says abbreviations and hard words (core/tts/pronounce.py). Most need nothing here: FSD, GPU, EV, IPO... are read as letters by themselves. spell = read letter by letter although the engine makes a word of it. say = read this way: plain letters are a respelling, /slashes/ hold espeak phonemes. light = only the last letter stressed, lightly (the owner chose these four by ear). word = known words, leave alone and do not report.",
+ "spell": ["ASML", "FOMC", "ICBM"],
+ "say": {"NHTSA": "/nˈɪtsə/", "ASIC": "/ˈeɪsɪk/", "ASICs": "/ˈeɪsɪks/", "RAM": "/ɹˈæm/", "DRAM": "/dˈiːɹæm/", "SaaS": "/sˈæs/"},
+ "light": ["AI", "GPU", "CPU", "CEO"],
+ "word": ["NASA", "NOAA", "NATO", "DOGE", "LIDAR", "CUDA", "DARPA", "OK", "GEO", "HVAC", "II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII", "WHO", "COVID", "OPEC"]
+}
